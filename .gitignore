@@ -1,0 +1,44 @@
+# Dependencies, builds, and test output
+node_modules/
+/dist/
+/coverage/
+*.tsbuildinfo
+*.log
+
+# Local configuration and credentials
+.env
+.env.*
+!/.env.example
+.envrc
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Runtime data, browser profiles, and databases
+/.data/
+/.testing-storage/
+/data/
+/prisma/.tests-*/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Local experiments and internal specifications
+/testing/
+/scripts/live-check.cjs
+/SPEC.md
+*_SPEC.md
+/spec/
+/specs/
+
+# Editor and OS files
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Settings {
+  id                Int     @id
+  time              String  @default("08:00")
+  enabled           Boolean @default(true)
+  lastScheduledDate String?
+}
+
+model Search {
+  id         Int            @id @default(autoincrement())
+  name       String
+  enabled    Boolean        @default(true)
+  archivedAt DateTime?
+  sources    SearchSource[]
+}
+
+model SearchSource {
+  id                 Int               @id @default(autoincrement())
+  searchId           Int
+  search             Search            @relation(fields: [searchId], references: [id])
+  provider           String
+  originalUrl        String
+  url                String
+  enabled            Boolean           @default(true)
+  archivedAt         DateTime?
+  initializedAt      DateTime?
+  observations       SourceListing[]
+  executions         SourceExecution[]
+
+  @@unique([searchId, url])
+}
+
+model Run {
+  id            Int               @id @default(autoincrement())
+  trigger       String
+  scheduledDate String?           @unique
+  startedAt     DateTime          @default(now())
+  finishedAt    DateTime?
+  status        String            @default("running")
+  executions    SourceExecution[]
+  events        PropertyEvent[]
+}
+
+model SourceExecution {
+  id         Int          @id @default(autoincrement())
+  runId      Int
+  run        Run          @relation(fields: [runId], references: [id])
+  sourceId   Int
+  source     SearchSource @relation(fields: [sourceId], references: [id])
+  startedAt  DateTime     @default(now())
+  finishedAt DateTime?
+  status     String       @default("running")
+  count      Int?
+  newCount   Int?
+  reason     String?
+  retryAt    DateTime?
+
+  @@unique([runId, sourceId])
+}
+
+model Property {
+  id           Int             @id @default(autoincrement())
+  firstSeenAt  DateTime        @default(now())
+  mergedIntoId Int?
+  mergedInto   Property?       @relation("PropertyAliases", fields: [mergedIntoId], references: [id])
+  aliases      Property[]      @relation("PropertyAliases")
+  listings     PortalListing[]
+  events       PropertyEvent[]
+  matches      PropertyMatch[]
+}
+
+model PortalListing {
+  id             Int             @id @default(autoincrement())
+  provider       String
+  externalId     String
+  propertyId     Int
+  property       Property        @relation(fields: [propertyId], references: [id])
+  url            String
+  title          String
+  price          Int?
+  area           Float?
+  rooms          Int?
+  location       String?
+  operation      String?
+  propertyType   String?
+  firstSeenAt    DateTime        @default(now())
+  lastSeenAt     DateTime
+  photoSignature String?
+  photoHashes    Json?
+  observations   SourceListing[]
+  prices         PriceHistory[]
+
+  @@unique([provider, externalId])
+  @@index([propertyId])
+}
+
+model SourceListing {
+  sourceId    Int
+  source      SearchSource  @relation(fields: [sourceId], references: [id])
+  listingId   Int
+  listing     PortalListing @relation(fields: [listingId], references: [id])
+  firstSeenAt DateTime
+  lastSeenAt  DateTime
+  misses      Int           @default(0)
+  lastRunId   Int
+
+  @@id([sourceId, listingId])
+  @@index([listingId])
+}
+
+model PriceHistory {
+  id         Int           @id @default(autoincrement())
+  listingId  Int
+  listing    PortalListing @relation(fields: [listingId], references: [id])
+  observedAt DateTime
+  price      Int
+}
+
+model PropertyMatch {
+  id         Int      @id @default(autoincrement())
+  propertyId Int
+  property   Property @relation(fields: [propertyId], references: [id])
+  evidence   Json
+  observedAt DateTime @default(now())
+}
+
+model PropertyEvent {
+  id            Int            @id @default(autoincrement())
+  key           String         @unique
+  kind          String
+  propertyId    Int?
+  property      Property?      @relation(fields: [propertyId], references: [id])
+  runId         Int
+  run           Run            @relation(fields: [runId], references: [id])
+  payload       Json
+  createdAt     DateTime       @default(now())
+  notifications Notification[]
+}
+
+model Notification {
+  id          Int           @id @default(autoincrement())
+  eventId     Int
+  event       PropertyEvent @relation(fields: [eventId], references: [id])
+  chatId      String
+  state       String        @default("pending")
+  attempts    Int           @default(0)
+  nextAttempt DateTime      @default(now())
+  sentAt      DateTime?
+  messageId   Int?
+
+  @@unique([eventId, chatId])
+  @@index([state, nextAttempt])
+}

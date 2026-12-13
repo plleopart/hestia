@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!tsconfig.json
+!prisma/
+!prisma/**
+!src/
+!src/**
+!tests/
+!tests/**
+prisma/*.db*
+prisma/.tests-*/**

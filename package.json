@@ -1,0 +1,31 @@
+{
+  "name": "hestia",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "build": "prisma generate && tsc -p tsconfig.json",
+    "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node dist/main.js",
+    "db:deploy": "prisma migrate deploy"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.0",
+    "dotenv": "16.6.1",
+    "grammy": "1.38.3",
+    "ipaddr.js": "2.2.0",
+    "node-cron": "4.2.1",
+    "pino": "9.9.4",
+    "prisma": "6.19.0",
+    "puppeteer-core": "24.43.1",
+    "sharp": "0.34.5",
+    "undici": "7.16.0",
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.11",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  }
+}
